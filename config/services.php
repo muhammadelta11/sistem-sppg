@@ -35,4 +35,32 @@ return [
         ],
     ],
 
+    'ocr' => [
+        'enabled' => env('OCR_ENABLED', false),
+        'provider' => env('OCR_PROVIDER', 'none'), // none, google_vision, aws_textract, tesseract, ocr_space
+        'google_vision' => [
+            'key' => env('GOOGLE_VISION_API_KEY'),
+            'project_id' => env('GOOGLE_VISION_PROJECT_ID'),
+        ],
+        'aws_textract' => [
+            'key' => env('AWS_TEXTRACT_ACCESS_KEY_ID'),
+            'secret' => env('AWS_TEXTRACT_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_TEXTRACT_REGION', 'us-east-1'),
+        ],
+        'ocr_space' => [
+            'api_key' => env('OCR_SPACE_API_KEY'),
+            'api_url' => env('OCR_SPACE_API_URL', 'https://api.ocr.space/parse/image'),
+        ],
+    ],
+
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_ENABLED', false),
+        'provider' => env('WHATSAPP_PROVIDER', 'none'), // none, twilio, messagebird, etc
+        'twilio' => [
+            'account_sid' => env('TWILIO_ACCOUNT_SID'),
+            'auth_token' => env('TWILIO_AUTH_TOKEN'),
+            'from' => env('TWILIO_WHATSAPP_FROM'),
+        ],
+    ],
+
 ];

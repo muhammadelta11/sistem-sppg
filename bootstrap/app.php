@@ -11,7 +11,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Exclude API routes from CSRF (for SPA)
+        $middleware->validateCsrfTokens(except: [
+            'api/*',
+        ]);
+        
+        // Register role middleware alias
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CheckRole::class,
+            'super-admin' => \App\Http\Middleware\CheckSuperAdmin::class,
+        ]);
+        
+        // Add tenant scope middleware to web group
+        $middleware->web(append: [
+            \App\Http\Middleware\SetTenantScope::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
