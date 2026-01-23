@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
+            MitraSeeder::class, // Create mitras first
             SppgSeeder::class, // Create default SPPG first
             UserSeeder::class,
             MigrateToMultiTenantSeeder::class, // Migrate existing users

@@ -57,6 +57,7 @@ class UserController extends Controller
             'role_id' => 'required|exists:roles,id',
             'sppg_id' => 'nullable|exists:sppgs,id',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'mitra_id' => 'nullable|exists:mitras,id',
         ]);
 
         // Only super admin can create super admin or set sppg_id manually
@@ -79,6 +80,7 @@ class UserController extends Controller
             'role_id' => $validated['role_id'],
             'sppg_id' => $validated['sppg_id'] ?? null,
             'supplier_id' => $validated['supplier_id'] ?? null,
+            'mitra_id' => $validated['mitra_id'] ?? null,
             'is_super_admin' => $currentUser->isSuperAdmin() && ($request->is_super_admin ?? false),
         ]);
 

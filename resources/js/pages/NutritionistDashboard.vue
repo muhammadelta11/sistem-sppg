@@ -45,6 +45,9 @@
           <div>
             <p class="text-xs text-gray-500 mb-1">Menu Pending</p>
             <p class="text-2xl font-bold text-orange-600">{{ stats.pendingMenus }}</p>
+            <p class="text-xs text-red-600 mt-1" v-if="stats.pendingMenusUrgent > 0">
+              {{ stats.pendingMenusUrgent }} urgent
+            </p>
           </div>
           <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
             <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,27 +170,43 @@
 
     <!-- Pending Validations -->
     <div v-if="pendingValidations.length > 0">
-      <h2 class="text-lg font-semibold text-gray-900 mb-3">Menu Pending Validasi</h2>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-gray-900">Menu Pending Validasi</h2>
+        <span class="text-sm text-gray-500">{{ pendingValidations.length }} menu</span>
+      </div>
       <div class="space-y-2">
         <AndroidCard
           v-for="validation in pendingValidations"
           :key="validation.id"
-          class="p-3 border-l-4 border-orange-500 bg-orange-50"
+          :class="[
+            'p-3 border-l-4',
+            validation.compliance_status === 'non_compliant' ? 'border-red-500 bg-red-50' : 'border-orange-500 bg-orange-50'
+          ]"
         >
           <div class="flex items-start justify-between">
             <div class="flex-1">
-              <p class="text-sm font-medium text-gray-900">{{ validation.menu_item?.name || 'Menu Item' }}</p>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-medium text-gray-900">{{ validation.menu_item?.name || 'Menu Item' }}</p>
+                <span v-if="validation.compliance_status === 'non_compliant'" class="px-2 py-0.5 bg-red-200 text-red-800 text-xs rounded">
+                  Tidak Sesuai
+                </span>
+              </div>
               <p class="text-xs text-gray-600 mt-1">
                 Kategori: {{ validation.beneficiary_category?.name || 'Semua' }}
+                <span v-if="validation.menu_item?.date" class="ml-2">
+                  - {{ new Date(validation.menu_item.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) }}
+                </span>
               </p>
-              <div class="mt-2 flex gap-2 text-xs">
-                <span class="text-gray-600">Kalori: <strong>{{ validation.total_calories }} kkal</strong></span>
-                <span class="text-gray-600">Protein: <strong>{{ validation.total_protein }}g</strong></span>
+              <div class="mt-2 flex flex-wrap gap-3 text-xs">
+                <span class="text-gray-600">Kalori: <strong>{{ validation.nutrition?.total_calories || 0 }} kkal</strong></span>
+                <span class="text-gray-600">Protein: <strong>{{ validation.nutrition?.total_protein || 0 }}g</strong></span>
+                <span class="text-gray-600">Karbohidrat: <strong>{{ validation.nutrition?.total_carbs || 0 }}g</strong></span>
+                <span class="text-gray-600">Lemak: <strong>{{ validation.nutrition?.total_fat || 0 }}g</strong></span>
               </div>
             </div>
             <button
               @click="validateMenu(validation.id)"
-              class="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700"
+              class="ml-3 px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 whitespace-nowrap"
             >
               Validasi
             </button>
@@ -211,15 +230,53 @@
           :key="activity.id"
           class="p-3"
         >
-          <div class="flex items-start gap-3">
-            <div :class="['w-10 h-10 rounded-full flex items-center justify-center', activity.iconBg]">
-              <svg class="w-5 h-5" :class="activity.iconColor" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="flex items-start gap-3 cursor-pointer hover:bg-gray-50 rounded p-2 -m-2" @click="activity.link && handleNavigation(activity.link)">
+            <div :class="['w-10 h-10 rounded-full flex items-center justify-center', activity.icon_bg || activity.iconBg]">
+              <svg 
+                v-if="activity.icon === 'check' || activity.type === 'validation'"
+                class="w-5 h-5" 
+                :class="activity.icon_color || activity.iconColor || 'text-green-600'" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <svg 
+                v-else-if="activity.icon === 'chart' || activity.type === 'analysis'"
+                class="w-5 h-5" 
+                :class="activity.icon_color || activity.iconColor || 'text-blue-600'" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <svg 
+                v-else-if="activity.icon === 'menu' || activity.type === 'menu_item'"
+                class="w-5 h-5" 
+                :class="activity.icon_color || activity.iconColor || 'text-purple-600'" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <svg 
+                v-else
+                class="w-5 h-5" 
+                :class="activity.icon_color || activity.iconColor || 'text-gray-600'" 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="getIconPath(activity.icon)" />
               </svg>
             </div>
             <div class="flex-1">
               <p class="text-sm font-medium text-gray-900">{{ activity.title }}</p>
-              <p class="text-xs text-gray-500 mt-1">{{ activity.time }}</p>
+              <p class="text-xs text-gray-500 mt-1">{{ activity.description || '' }}</p>
+              <p class="text-xs text-gray-400 mt-1">{{ formatTimeAgo(activity.time) }}</p>
             </div>
           </div>
         </AndroidCard>
@@ -242,6 +299,7 @@ const stats = ref({
   activeStandards: 0,
   validatedMenus: 0,
   pendingMenus: 0,
+  pendingMenusUrgent: 0,
   analysesToday: 0
 });
 
@@ -268,6 +326,46 @@ const loadUser = async () => {
 
 const loadDashboardData = async () => {
   loading.value = true;
+  try {
+    // Load comprehensive statistics from new endpoint
+    const [statsRes, validationsRes, activitiesRes, alertsRes] = await Promise.all([
+      axios.get('/nutritionist-dashboard/statistics').catch(() => ({ data: { data: {} } })),
+      axios.get('/nutritionist-dashboard/pending-validations?limit=10').catch(() => ({ data: { data: [] } })),
+      axios.get('/nutritionist-dashboard/recent-activities?limit=10').catch(() => ({ data: { data: [] } })),
+      axios.get('/nutritionist-dashboard/alerts').catch(() => ({ data: { data: [] } }))
+    ]);
+
+    // Set statistics
+    const statsData = statsRes.data?.data || statsRes.data || {};
+    stats.value = {
+      activeStandards: statsData.active_standards || 0,
+      validatedMenus: statsData.validated_menus || 0,
+      pendingMenus: statsData.pending_menus || 0,
+      pendingMenusUrgent: statsData.pending_menus_urgent || 0,
+      analysesToday: statsData.analyses_today || 0
+    };
+
+    // Set pending validations
+    const validationsData = validationsRes.data?.data || validationsRes.data || [];
+    pendingValidations.value = Array.isArray(validationsData) ? validationsData : [];
+
+    // Set recent activities
+    const activitiesData = activitiesRes.data?.data || activitiesRes.data || [];
+    recentActivities.value = Array.isArray(activitiesData) ? activitiesData : [];
+
+    // Set alerts (for future use)
+    const alertsData = alertsRes.data?.data || alertsRes.data || [];
+    // alerts.value = Array.isArray(alertsData) ? alertsData : [];
+  } catch (error) {
+    console.error('Error loading dashboard:', error);
+    // Fallback to old method if new endpoint fails
+    await loadDashboardDataLegacy();
+  } finally {
+    loading.value = false;
+  }
+};
+
+const loadDashboardDataLegacy = async () => {
   try {
     const today = new Date().toISOString().split('T')[0];
     
@@ -308,32 +406,19 @@ const loadDashboardData = async () => {
     // Load recent activities
     await loadRecentActivities();
   } catch (error) {
-    console.error('Error loading dashboard:', error);
-  } finally {
-    loading.value = false;
+    console.error('Error loading legacy dashboard:', error);
   }
 };
 
 const loadRecentActivities = async () => {
   try {
-    const today = new Date().toISOString().split('T')[0];
-    let analysesRes = { data: { data: [] } };
-    try {
-      analysesRes = await axios.get(`/nutrition/analyses?limit=5`).catch(() => ({ data: { data: [] } }));
-    } catch (e) {
-      // Endpoint might not exist yet
+    // Activities are already loaded from loadDashboardData
+    // This function is kept for backward compatibility
+    if (recentActivities.value.length === 0) {
+      const response = await axios.get('/nutritionist-dashboard/recent-activities?limit=10').catch(() => ({ data: { data: [] } }));
+      const activitiesData = response.data?.data || response.data || [];
+      recentActivities.value = Array.isArray(activitiesData) ? activitiesData : [];
     }
-    
-    recentActivities.value = (analysesRes.data.data || []).slice(0, 5).map((analysis, idx) => ({
-      id: `analysis-${analysis.id}`,
-      title: analysis.validated_by 
-        ? `Validasi: ${analysis.menu_item?.name || 'Menu'}`
-        : `Analisis: ${analysis.menu_item?.name || 'Menu'}`,
-      time: idx === 0 ? 'Hari ini' : `${idx + 1} hari yang lalu`,
-      icon: analysis.validated_by ? 'CheckIcon' : 'ChartIcon',
-      iconBg: analysis.validated_by ? 'bg-green-100' : 'bg-blue-100',
-      iconColor: analysis.validated_by ? 'text-green-600' : 'text-blue-600'
-    }));
   } catch (error) {
     console.error('Error loading activities:', error);
   }
@@ -341,8 +426,7 @@ const loadRecentActivities = async () => {
 
 const validateMenu = async (analysisId) => {
   try {
-    await axios.post(`/nutrition/analyses/${analysisId}/validate`, {
-      validated: true,
+    await axios.post(`/nutrition/validate/${analysisId}`, {
       notes: 'Validasi oleh ahli gizi'
     });
     
@@ -351,6 +435,51 @@ const validateMenu = async (analysisId) => {
   } catch (error) {
     console.error('Error validating menu:', error);
     alert('Gagal memvalidasi menu');
+  }
+};
+
+const formatTimeAgo = (date) => {
+  if (!date) return 'Baru saja';
+  try {
+    const now = new Date();
+    const past = new Date(date);
+    if (isNaN(past.getTime())) return 'Baru saja';
+    
+    const diff = now - past;
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+
+    if (minutes < 1) return 'Baru saja';
+    if (minutes < 60) return `${minutes} menit yang lalu`;
+    if (hours < 24) return `${hours} jam yang lalu`;
+    if (days < 7) return `${days} hari yang lalu`;
+    return past.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch (e) {
+    return 'Baru saja';
+  }
+};
+
+const handleNavigation = (routeNameOrPath) => {
+  try {
+    // If it's a path (starts with /), use it directly
+    if (routeNameOrPath && routeNameOrPath.startsWith('/')) {
+      router.push(routeNameOrPath).catch((err) => {
+        if (err.name !== 'NavigationDuplicated') {
+          console.error(`Navigation error for path "${routeNameOrPath}":`, err);
+        }
+      });
+      return;
+    }
+
+    // Otherwise, treat as route name
+    router.push({ name: routeNameOrPath }).catch((err) => {
+      if (err.name !== 'NavigationDuplicated') {
+        console.error(`Navigation error for route "${routeNameOrPath}":`, err);
+      }
+    });
+  } catch (error) {
+    console.error(`Route "${routeNameOrPath}" not found:`, error);
   }
 };
 

@@ -6,6 +6,7 @@ use App\Models\Beneficiary;
 use App\Models\BeneficiaryCategory;
 use App\Services\BeneficiaryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class BeneficiaryController extends Controller
 {
@@ -19,7 +20,22 @@ class BeneficiaryController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Beneficiary::with(['category', 'healthConditions', 'institution']);
+            $user = Auth::user();
+            
+            if (!$user->sppg_id) {
+                return $this->errorResponse('User is not associated with an SPPG', 403);
+            }
+
+            $sppgId = $user->sppg_id;
+
+            // Query beneficiaries with proper scoping
+            $query = Beneficiary::where('sppg_id', $sppgId)
+                ->with(['category', 'healthConditions']);
+
+            // Eager load institution with proper scoping
+            $query->with(['institution' => function($q) use ($sppgId) {
+                $q->where('sppg_id', $sppgId);
+            }]);
 
             if ($request->has('category_id')) {
                 $query->where('beneficiary_category_id', $request->category_id);
@@ -29,14 +45,26 @@ class BeneficiaryController extends Controller
                 $query->where('name', 'LIKE', "%{$request->search}%");
             }
 
+            if ($request->has('institution_id')) {
+                $query->where('institution_id', $request->institution_id);
+            }
+
+            if ($request->has('is_active')) {
+                $query->where('is_active', $request->is_active === 'true' || $request->is_active === '1');
+            }
+
             if ($request->has('limit')) {
                 $beneficiaries = $query->limit($request->limit)->get();
                 return $this->successResponse($beneficiaries, 'Beneficiaries retrieved successfully');
             }
 
-            $beneficiaries = $query->paginate(20);
-            return response()->json($beneficiaries);
+            $beneficiaries = $query->paginate($request->get('per_page', 20));
+            return $this->successResponse($beneficiaries, 'Beneficiaries retrieved successfully');
         } catch (\Exception $e) {
+            \Log::error('Error fetching beneficiaries: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'request' => $request->all()
+            ]);
             return $this->handleException($e, 'Fetching beneficiaries');
         }
     }

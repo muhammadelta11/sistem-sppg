@@ -253,10 +253,29 @@ const loadStatistics = async () => {
   loading.value = true;
   try {
     const response = await axios.get(`/petugas-dapur/statistics?period=${period.value}`);
-    statistics.value = response.data.data || response.data || {};
+    const data = response.data?.data || response.data || {};
+    
+    // Ensure all expected properties exist with defaults
+    statistics.value = {
+      today_cooking: data.today_cooking || { total_records: 0, total_portions: 0, planned_portions: 0 },
+      stock: data.stock || { total_materials: 0, low_stock: 0, out_of_stock: 0, low_stock_items: [] },
+      recent_movements: Array.isArray(data.recent_movements) ? data.recent_movements : [],
+      break_loss: data.break_loss || { today: 0, this_week: 0, total_value: 0 },
+      recent_purchases: Array.isArray(data.recent_purchases) ? data.recent_purchases : [],
+      period: data.period || { type: period.value, start: '', end: '' }
+    };
   } catch (error) {
     console.error('Error loading dashboard:', error);
     toast.error('Error', 'Gagal memuat data dashboard');
+    // Set empty defaults on error
+    statistics.value = {
+      today_cooking: { total_records: 0, total_portions: 0, planned_portions: 0 },
+      stock: { total_materials: 0, low_stock: 0, out_of_stock: 0, low_stock_items: [] },
+      recent_movements: [],
+      break_loss: { today: 0, this_week: 0, total_value: 0 },
+      recent_purchases: [],
+      period: { type: period.value, start: '', end: '' }
+    };
   } finally {
     loading.value = false;
   }

@@ -15,12 +15,20 @@ class SppgController extends Controller
     public function index(Request $request)
     {
         try {
-            $query = Sppg::withCount([
+            $query = Sppg::with(['mitra'])->withCount([
                 'users',
                 'institutions',
                 'suppliers',
                 'rawMaterials',
             ]);
+
+            // Exclude PLATFORM SPPG (not a real tenant, just for Super Admin users)
+            $query->where('code', '!=', 'PLATFORM');
+
+            // Filter by mitra
+            if ($request->has('mitra_id')) {
+                $query->where('mitra_id', $request->mitra_id);
+            }
 
             // Filter by license status
             if ($request->has('license_status')) {
@@ -75,6 +83,7 @@ class SppgController extends Controller
     {
         try {
             $validated = $request->validate([
+                'mitra_id' => 'nullable|exists:mitras,id',
                 'name' => 'required|string|max:255',
                 'code' => 'required|string|max:50|unique:sppgs,code',
                 'subdomain' => 'nullable|string|max:50|unique:sppgs,subdomain',
@@ -92,6 +101,7 @@ class SppgController extends Controller
             ]);
 
             $sppg = Sppg::create([
+                'mitra_id' => $validated['mitra_id'] ?? null,
                 'name' => $validated['name'],
                 'code' => $validated['code'],
                 'subdomain' => $validated['subdomain'] ?? null,
@@ -161,6 +171,7 @@ class SppgController extends Controller
     {
         try {
             $validated = $request->validate([
+                'mitra_id' => 'nullable|exists:mitras,id',
                 'name' => 'sometimes|required|string|max:255',
                 'code' => 'sometimes|required|string|max:50|unique:sppgs,code,' . $sppg->id,
                 'subdomain' => 'nullable|string|max:50|unique:sppgs,subdomain,' . $sppg->id,
@@ -252,16 +263,27 @@ class SppgController extends Controller
     public function statistics()
     {
         try {
+            // Exclude PLATFORM SPPG from statistics (not a real tenant, just for Super Admin users)
             $stats = [
-                'total_sppgs' => Sppg::count(),
-                'active_sppgs' => Sppg::where('is_active', true)->where('license_status', 'active')->count(),
-                'suspended_sppgs' => Sppg::where('license_status', 'suspended')->count(),
-                'expired_sppgs' => Sppg::where('license_status', 'expired')->count(),
-                'trial_sppgs' => Sppg::where('license_status', 'trial')->count(),
+                'total_sppgs' => Sppg::where('code', '!=', 'PLATFORM')->count(),
+                'active_sppgs' => Sppg::where('code', '!=', 'PLATFORM')
+                    ->where('is_active', true)
+                    ->where('license_status', 'active')
+                    ->count(),
+                'suspended_sppgs' => Sppg::where('code', '!=', 'PLATFORM')
+                    ->where('license_status', 'suspended')
+                    ->count(),
+                'expired_sppgs' => Sppg::where('code', '!=', 'PLATFORM')
+                    ->where('license_status', 'expired')
+                    ->count(),
+                'trial_sppgs' => Sppg::where('code', '!=', 'PLATFORM')
+                    ->where('license_status', 'trial')
+                    ->count(),
                 'total_users' => \App\Models\User::where('is_super_admin', false)->count(),
                 'total_institutions' => \App\Models\Institution::count(),
                 'total_beneficiaries' => \App\Models\Beneficiary::count(),
-                'recent_activity' => Sppg::whereNotNull('last_activity_at')
+                'recent_activity' => Sppg::where('code', '!=', 'PLATFORM')
+                    ->whereNotNull('last_activity_at')
                     ->orderBy('last_activity_at', 'desc')
                     ->limit(10)
                     ->get(['id', 'name', 'code', 'last_activity_at']),

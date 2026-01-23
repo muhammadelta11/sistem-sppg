@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -12,6 +13,7 @@ class Sppg extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+        'mitra_id',
         'name',
         'code',
         'subdomain',
@@ -39,6 +41,14 @@ class Sppg extends Model
         'max_users' => 'integer',
         'max_institutions' => 'integer',
     ];
+
+    /**
+     * Get the mitra that owns this SPPG
+     */
+    public function mitra(): BelongsTo
+    {
+        return $this->belongsTo(Mitra::class);
+    }
 
     /**
      * Get all users for this SPPG

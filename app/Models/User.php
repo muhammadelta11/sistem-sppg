@@ -25,6 +25,7 @@ class User extends Authenticatable
         'role_id',
         'sppg_id',
         'supplier_id',
+        'mitra_id',
         'is_super_admin',
     ];
 
@@ -67,12 +68,25 @@ class User extends Authenticatable
         return $this->belongsTo(Supplier::class);
     }
 
+    public function mitra()
+    {
+        return $this->belongsTo(Mitra::class);
+    }
+
     /**
      * Check if user is super admin
      */
     public function isSuperAdmin(): bool
     {
         return $this->is_super_admin === true;
+    }
+
+    /**
+     * Check if user is mitra
+     */
+    public function isMitra(): bool
+    {
+        return $this->role?->slug === 'mitra';
     }
 
     /**

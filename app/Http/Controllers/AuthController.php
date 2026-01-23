@@ -31,7 +31,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return response()->json([
-            'user' => $user->load('role', 'supplier'),
+            'user' => $user->load('role', 'supplier', 'mitra'),
             'message' => 'Login successful',
         ]);
     }
@@ -59,7 +59,7 @@ class AuthController extends Controller
         }
 
         return response()->json([
-            'user' => $user->load('role', 'supplier'),
+            'user' => $user->load('role', 'supplier', 'mitra'),
         ]);
     }
 }

@@ -18,7 +18,7 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'Petugas Dapur',
                 'slug' => 'petugas-dapur',
-                'description' => 'Input stok, pemakaian bahan, penerimaan barang',
+                'description' => 'Operator Dapur - Input stok, pemakaian bahan, penerimaan barang',
             ],
             [
                 'name' => 'Ahli Gizi',
@@ -28,23 +28,24 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'Bagian Keuangan',
                 'slug' => 'keuangan',
-                'description' => 'Verifikasi invoice, pembayaran, laporan keuangan',
+                'description' => 'Admin Keuangan - Verifikasi invoice, pembayaran, laporan keuangan',
             ],
             [
                 'name' => 'Pimpinan',
                 'slug' => 'pimpinan',
-                'description' => 'Monitoring, approval, evaluasi',
+                'description' => 'Kepala SPPG - Monitoring, approval, evaluasi',
             ],
             [
                 'name' => 'Supplier',
                 'slug' => 'supplier',
-                'description' => 'Mengirim invoice & data pengiriman',
+                'description' => 'Vendor/Supplier bahan baku untuk SPPG - Mengirim invoice & data pengiriman',
             ],
+            // Note: Role 'mitra' sudah ada di bawah (legacy), jadi kita update description-nya
             // Keep old roles for backward compatibility
             [
                 'name' => 'Mitra',
                 'slug' => 'mitra',
-                'description' => 'Mitra SPPG (Legacy)',
+                'description' => 'Monitoring & oversight untuk semua SPPG milik mitra (read-only) - Platform Level',
             ],
             [
                 'name' => 'SPPI',

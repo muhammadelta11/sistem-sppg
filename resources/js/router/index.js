@@ -76,6 +76,12 @@ const routes = [
         meta: { title: 'Dashboard Pimpinan', icon: 'home' }
       },
       {
+        path: 'mitra-dashboard',
+        name: 'mitra-dashboard',
+        component: () => import('../pages/MitraDashboard.vue'),
+        meta: { title: 'Mitra Dashboard', icon: 'home' }
+      },
+      {
         path: 'shopping-lists',
         name: 'shopping-lists',
         component: () => import('../pages/ShoppingLists.vue'),
@@ -287,13 +293,15 @@ router.beforeEach(async (to, from, next) => {
           next('/nutritionist-dashboard');
         } else if (userRole === 'petugas-dapur') {
           next('/petugas-dapur-dashboard');
-          } else if (userRole === 'keuangan') {
-            next('/keuangan-dashboard');
-          } else if (userRole === 'pimpinan') {
-            next('/pimpinan-dashboard');
-          } else {
-            next('/');
-          }
+        } else if (userRole === 'keuangan') {
+          next('/keuangan-dashboard');
+        } else if (userRole === 'pimpinan') {
+          next('/pimpinan-dashboard');
+        } else if (userRole === 'mitra') {
+          next('/mitra-dashboard');
+        } else {
+          next('/');
+        }
         return;
       }
     } catch (error) {

@@ -229,6 +229,13 @@ Route::prefix('api')->middleware('auth')->group(function () {
         Route::delete('/{user}', [\App\Http\Controllers\UserController::class, 'destroy']);
     });
 
+    // Admin SPPG Dashboard Routes
+    Route::prefix('admin-dashboard')->middleware('role:admin,admin-sppg')->group(function () {
+        Route::get('/statistics', [\App\Http\Controllers\AdminDashboardController::class, 'statistics']);
+        Route::get('/recent-activities', [\App\Http\Controllers\AdminDashboardController::class, 'recentActivities']);
+        Route::get('/alerts', [\App\Http\Controllers\AdminDashboardController::class, 'alerts']);
+    });
+
     // System Admin Dashboard Routes
     Route::prefix('system-admin')->middleware('role:admin,admin-sppg')->group(function () {
         Route::get('/statistics', [\App\Http\Controllers\SystemAdminController::class, 'statistics']);
@@ -239,6 +246,23 @@ Route::prefix('api')->middleware('auth')->group(function () {
     // Petugas Dapur Dashboard Routes
     Route::prefix('petugas-dapur')->middleware('role:petugas-dapur')->group(function () {
         Route::get('/statistics', [\App\Http\Controllers\PetugasDapurController::class, 'statistics']);
+    });
+
+    // Pimpinan Dashboard Routes
+    Route::prefix('pimpinan-dashboard')->middleware('role:pimpinan')->group(function () {
+        Route::get('/statistics', [\App\Http\Controllers\PimpinanDashboardController::class, 'statistics']);
+        Route::get('/financial-summary', [\App\Http\Controllers\PimpinanDashboardController::class, 'financialSummary']);
+        Route::get('/performance-metrics', [\App\Http\Controllers\PimpinanDashboardController::class, 'performanceMetrics']);
+        Route::get('/recent-activities', [\App\Http\Controllers\PimpinanDashboardController::class, 'recentActivities']);
+        Route::get('/alerts', [\App\Http\Controllers\PimpinanDashboardController::class, 'alerts']);
+    });
+
+    // Nutritionist Dashboard Routes
+    Route::prefix('nutritionist-dashboard')->middleware('role:ahli-gizi')->group(function () {
+        Route::get('/statistics', [\App\Http\Controllers\NutritionistDashboardController::class, 'statistics']);
+        Route::get('/pending-validations', [\App\Http\Controllers\NutritionistDashboardController::class, 'pendingValidations']);
+        Route::get('/recent-activities', [\App\Http\Controllers\NutritionistDashboardController::class, 'recentActivities']);
+        Route::get('/alerts', [\App\Http\Controllers\NutritionistDashboardController::class, 'alerts']);
     });
 
     // Keuangan Dashboard Routes
@@ -267,7 +291,40 @@ Route::prefix('api')->middleware('auth')->group(function () {
     });
 
     // Super Admin Routes (Super Admin only)
+    // Mitra Dashboard Routes
+    Route::prefix('mitra')->middleware('role:mitra')->group(function () {
+        // Dashboard
+        Route::get('/dashboard/statistics', [\App\Http\Controllers\Mitra\MitraDashboardController::class, 'statistics']);
+        Route::get('/financial-summary', [\App\Http\Controllers\Mitra\MitraDashboardController::class, 'financialSummary']);
+        
+        // SPPG Management (Read-Only)
+        Route::get('/sppgs', [\App\Http\Controllers\Mitra\MitraDashboardController::class, 'sppgs']);
+        Route::get('/sppgs/{sppg}', [\App\Http\Controllers\Mitra\MitraDashboardController::class, 'showSppg']);
+        
+        // User Management for SPPGs
+        Route::prefix('users')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Mitra\SppgUserController::class, 'index']);
+            Route::get('/roles', [\App\Http\Controllers\Mitra\SppgUserController::class, 'getRoles']);
+            Route::get('/sppgs', [\App\Http\Controllers\Mitra\SppgUserController::class, 'getSppgs']);
+            Route::post('/', [\App\Http\Controllers\Mitra\SppgUserController::class, 'store']);
+            Route::put('/{user}', [\App\Http\Controllers\Mitra\SppgUserController::class, 'update']);
+            Route::delete('/{user}', [\App\Http\Controllers\Mitra\SppgUserController::class, 'destroy']);
+        });
+    });
+
     Route::prefix('super-admin')->middleware('super-admin')->group(function () {
+        // Mitra Management
+        Route::prefix('mitras')->group(function () {
+            Route::get('/', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'index']);
+            Route::get('/all', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'all']);
+            Route::post('/', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'store']);
+            Route::get('/{mitra}', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'show']);
+            Route::put('/{mitra}', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'update']);
+            Route::delete('/{mitra}', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'destroy']);
+            Route::post('/{mitra}/create-user', [\App\Http\Controllers\SuperAdmin\MitraController::class, 'createUser']);
+        });
+
+        // SPPG Management
         Route::prefix('sppgs')->group(function () {
             Route::get('/', [\App\Http\Controllers\SuperAdmin\SppgController::class, 'index']);
             Route::get('/statistics', [\App\Http\Controllers\SuperAdmin\SppgController::class, 'statistics']);

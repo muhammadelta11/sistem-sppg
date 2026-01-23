@@ -194,10 +194,6 @@ const navigationItems = computed(() => {
   if (isMitra) {
     return [
       { name: 'mitra-dashboard', label: 'Beranda', icon: HomeIcon },
-      { name: 'shopping-lists', label: 'Belanja', icon: ShoppingCartIcon },
-      { name: 'purchases', label: 'Pembelian', icon: ReceiptIcon },
-      { name: 'invoices', label: 'Invoice', icon: ReceiptIcon },
-      { name: 'stocks', label: 'Stok', icon: PackageIcon },
     ];
   }
   
@@ -247,6 +243,12 @@ const navigationItems = computed(() => {
       { name: 'purchase-orders', label: 'PO', icon: ShoppingCartIcon },
       { name: 'supplier-price-queries', label: 'Queries', icon: ReceiptIcon },
       { name: 'invoices', label: 'Invoice', icon: ReceiptIcon },
+    ];
+  }
+  
+  if (userRole === 'mitra') {
+    return [
+      { name: 'mitra-dashboard', label: 'Beranda', icon: HomeIcon },
     ];
   }
   

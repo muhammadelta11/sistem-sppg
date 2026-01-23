@@ -58,7 +58,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-xs text-gray-500 mb-1">Pending Payment</p>
-            <p class="text-2xl font-bold text-yellow-600">{{ stats.pendingPayment }}</p>
+            <p class="text-xl font-bold text-yellow-600">{{ formatCurrency(stats.pendingPayment) }}</p>
           </div>
           <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
             <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -204,7 +204,7 @@
             <div class="flex-1">
               <p class="text-sm font-medium text-gray-900">{{ query.raw_material?.name || 'Bahan Baku' }}</p>
               <p class="text-xs text-gray-600 mt-1">Diminta: {{ formatDate(query.created_at) }}</p>
-              <p class="text-xs text-gray-600">Quantity: {{ query.quantity }} {{ query.raw_material?.unit || '' }}</p>
+              <p class="text-xs text-gray-500">Status: {{ query.status || 'pending' }}</p>
             </div>
             <button
               @click="respondQuery(query.id)"
@@ -279,50 +279,33 @@ const loadDashboardData = async () => {
   loading.value = true;
   try {
     // Load statistics from supplier dashboard endpoint
-    try {
-      const statsRes = await axios.get('/supplier/statistics');
-      const data = statsRes.data.data || statsRes.data || {};
-      
-      stats.value.poReceived = data.purchase_orders?.total || 0;
-      stats.value.priceQueries = data.price_queries?.pending || 0;
-      stats.value.invoicesSent = data.invoices?.sent || 0;
-      stats.value.pendingPayment = data.invoices?.total_pending_amount || 0;
+    const statsRes = await axios.get('/supplier/statistics').catch(() => ({ data: { data: {} } }));
+    const data = statsRes.data?.data || statsRes.data || {};
+    
+    // Update stats
+    stats.value = {
+      poReceived: data.purchase_orders?.pending || data.purchase_orders?.total || 0,
+      priceQueries: data.price_queries?.pending || 0,
+      invoicesSent: data.invoices?.sent || 0,
+      pendingPayment: data.invoices?.total_pending_amount || 0
+    };
 
-      // Load recent POs
-      recentPOs.value = data.recent_purchase_orders || [];
-      
-      // Load pending queries
-      pendingQueries.value = data.pending_price_queries || [];
-    } catch (e) {
-      console.error('Error loading supplier statistics:', e);
-      // Fallback: try individual endpoints
-      try {
-        const poRes = await axios.get('/purchase-orders');
-        stats.value.poReceived = poRes.data.data?.total || poRes.data.data?.length || 0;
-        recentPOs.value = (poRes.data.data?.data || poRes.data.data || []).slice(0, 5);
-      } catch (e2) {
-        console.error('Error loading POs:', e2);
-      }
-
-      try {
-        const queriesRes = await axios.get('/supplier-price-queries?status=pending');
-        stats.value.priceQueries = queriesRes.data.data?.data?.length || queriesRes.data.data?.length || 0;
-        pendingQueries.value = (queriesRes.data.data?.data || queriesRes.data.data || []).slice(0, 5);
-      } catch (e2) {
-        console.error('Error loading price queries:', e2);
-      }
-
-      try {
-        const invoicesRes = await axios.get('/invoices');
-        const invoices = invoicesRes.data.data?.data || invoicesRes.data.data || [];
-        stats.value.invoicesSent = invoices.filter(inv => inv.status === 'sent').length;
-        stats.value.pendingPayment = invoices.filter(inv => inv.status === 'sent' || inv.status === 'pending').length;
-      } catch (e2) {
-        console.error('Error loading invoices:', e2);
-      }
-    }
+    // Load recent POs
+    recentPOs.value = Array.isArray(data.recent_purchase_orders) ? data.recent_purchase_orders : [];
+    
+    // Load pending queries
+    pendingQueries.value = Array.isArray(data.pending_price_queries) ? data.pending_price_queries : [];
   } catch (error) {
     console.error('Error loading dashboard:', error);
+    // Set empty defaults on error
+    stats.value = {
+      poReceived: 0,
+      priceQueries: 0,
+      invoicesSent: 0,
+      pendingPayment: 0
+    };
+    recentPOs.value = [];
+    pendingQueries.value = [];
   } finally {
     loading.value = false;
   }
