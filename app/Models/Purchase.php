@@ -52,6 +52,11 @@ class Purchase extends Model
         return $this->hasMany(PurchaseItem::class);
     }
 
+    public function itemsBahanGlobal(): HasMany
+    {
+        return $this->hasMany(PurchaseItemBahanGlobal::class);
+    }
+
     public function invoice(): HasMany
     {
         return $this->hasMany(Invoice::class);

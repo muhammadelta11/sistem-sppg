@@ -30,6 +30,7 @@ Route::prefix('api')->middleware('auth')->group(function () {
     // Purchase Routes
     Route::prefix('purchases')->group(function () {
         Route::get('/', [PurchaseController::class, 'index']);
+        Route::get('/penerimaan-by-date', [PurchaseController::class, 'getPenerimaanByDate'])->middleware('role:admin-sppg,admin');
         Route::post('/', [PurchaseController::class, 'store']);
         Route::post('/process-ocr', [PurchaseController::class, 'processOCR']);
         Route::get('/{purchase}', [PurchaseController::class, 'show']);
@@ -132,6 +133,52 @@ Route::prefix('api')->middleware('auth')->group(function () {
         Route::put('/{menu}', [\App\Http\Controllers\MenuController::class, 'update']);
         Route::delete('/{menu}', [\App\Http\Controllers\MenuController::class, 'destroy']);
     });
+
+    // Daily Menu Routes (Ahli Gizi: CRUD, Admin SPPG: Read-only)
+    Route::prefix('daily-menus')->group(function () {
+        Route::get('/available-categories', [\App\Http\Controllers\DailyMenuController::class, 'getAvailableCategories']);
+        Route::get('/', [\App\Http\Controllers\DailyMenuController::class, 'index']);
+        Route::get('/raw-materials-summary', [\App\Http\Controllers\DailyMenuController::class, 'rawMaterialsSummary']);
+        Route::get('/{dailyMenu}', [\App\Http\Controllers\DailyMenuController::class, 'show']);
+        // CRUD hanya untuk Ahli Gizi
+        Route::post('/', [\App\Http\Controllers\DailyMenuController::class, 'store'])->middleware('role:ahli-gizi');
+        Route::put('/{dailyMenu}', [\App\Http\Controllers\DailyMenuController::class, 'update'])->middleware('role:ahli-gizi');
+        Route::delete('/{dailyMenu}', [\App\Http\Controllers\DailyMenuController::class, 'destroy'])->middleware('role:ahli-gizi');
+    });
+
+    // Daily Menu Detail Routes (Menu Penerima) - Ahli Gizi: CRUD, Admin SPPG: Read-only
+    Route::prefix('daily-menu-details')->group(function () {
+        Route::get('/available-categories', [\App\Http\Controllers\DailyMenuDetailController::class, 'getAvailableCategories']);
+        Route::get('/materials-summary', [\App\Http\Controllers\DailyMenuDetailController::class, 'getMaterialsSummary']);
+        Route::get('/menu-summary', [\App\Http\Controllers\DailyMenuDetailController::class, 'getMenuSummary']);
+        Route::get('/total-porsi', [\App\Http\Controllers\DailyMenuDetailController::class, 'getTotalPorsi']);
+        Route::get('/available-dates', [\App\Http\Controllers\DailyMenuDetailController::class, 'getAvailableDates'])->middleware('role:ahli-gizi');
+        Route::get('/ajukan-detail', [\App\Http\Controllers\DailyMenuDetailController::class, 'getAjukanDetail'])->middleware('role:ahli-gizi,admin-sppg,admin');
+        Route::post('/submit-ajukan', [\App\Http\Controllers\DailyMenuDetailController::class, 'submitAjukan'])->middleware('role:ahli-gizi');
+        Route::get('/', [\App\Http\Controllers\DailyMenuDetailController::class, 'index']);
+        Route::get('/{dailyMenuDetail}', [\App\Http\Controllers\DailyMenuDetailController::class, 'show']);
+        Route::post('/', [\App\Http\Controllers\DailyMenuDetailController::class, 'store'])->middleware('role:ahli-gizi');
+        Route::put('/{dailyMenuDetail}', [\App\Http\Controllers\DailyMenuDetailController::class, 'update'])->middleware('role:ahli-gizi');
+        Route::delete('/{dailyMenuDetail}', [\App\Http\Controllers\DailyMenuDetailController::class, 'destroy'])->middleware('role:ahli-gizi');
+    });
+
+    // Ajukan Bahan Routes (Ahli Gizi)
+    Route::prefix('ajukan-bahan')->group(function () {
+        Route::get('/riwayat', [\App\Http\Controllers\AjukanBahanController::class, 'riwayat'])->middleware('role:ahli-gizi');
+        Route::delete('/{id}', [\App\Http\Controllers\AjukanBahanController::class, 'destroy'])->middleware('role:admin-sppg,admin');
+    });
+
+    // Menu Recipe Routes (Resep Menu) - Ahli Gizi: CRUD, Admin SPPG: Read-only
+    Route::prefix('menu-recipes')->group(function () {
+        Route::get('/statistics', [\App\Http\Controllers\MenuRecipeController::class, 'statistics']);
+        Route::get('/by-category', [\App\Http\Controllers\MenuRecipeController::class, 'getByCategory']);
+        Route::get('/', [\App\Http\Controllers\MenuRecipeController::class, 'index']);
+        Route::get('/{menuRecipe}', [\App\Http\Controllers\MenuRecipeController::class, 'show']);
+        Route::post('/', [\App\Http\Controllers\MenuRecipeController::class, 'store'])->middleware('role:ahli-gizi');
+        Route::put('/{menuRecipe}', [\App\Http\Controllers\MenuRecipeController::class, 'update'])->middleware('role:ahli-gizi');
+        Route::delete('/{menuRecipe}', [\App\Http\Controllers\MenuRecipeController::class, 'destroy'])->middleware('role:ahli-gizi');
+    });
+
 
     // Menu Item Routes (Admin only)
     Route::prefix('menu-items')->middleware('role:admin,admin-sppg,ahli-gizi')->group(function () {
@@ -246,6 +293,66 @@ Route::prefix('api')->middleware('auth')->group(function () {
     // Petugas Dapur Dashboard Routes
     Route::prefix('petugas-dapur')->middleware('role:petugas-dapur')->group(function () {
         Route::get('/statistics', [\App\Http\Controllers\PetugasDapurController::class, 'statistics']);
+        Route::get('/portions-by-date', [\App\Http\Controllers\PetugasDapurController::class, 'getPortionsByDate']);
+        Route::get('/recipient-menu-detail', [\App\Http\Controllers\PetugasDapurController::class, 'getRecipientMenuDetail']);
+        Route::get('/bahan-dapur-by-date', [\App\Http\Controllers\PetugasDapurController::class, 'getBahanDapurByDate']);
+        Route::get('/bahan-pokok-by-date', [\App\Http\Controllers\PetugasDapurController::class, 'getBahanPokokByDate']);
+    });
+
+    // Bahan Masuk Dapur (data dikirim dari Admin - menu Penerimaan/Bahan Masuk)
+    Route::prefix('bahan-masuk-dapur')->middleware('role:petugas-dapur')->group(function () {
+        Route::get('/', [\App\Http\Controllers\BahanMasukDapurController::class, 'index']);
+        Route::get('/{id}', [\App\Http\Controllers\BahanMasukDapurController::class, 'show']);
+        Route::put('/{id}/konfirmasi', [\App\Http\Controllers\BahanMasukDapurController::class, 'konfirmasi']);
+    });
+
+    // Master Bahan Global Routes (Bahan Dapur)
+    Route::prefix('master-bahan-global')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MasterBahanGlobalController::class, 'index']);
+        Route::get('/{masterBahanGlobal}', [\App\Http\Controllers\MasterBahanGlobalController::class, 'show']);
+        Route::post('/', [\App\Http\Controllers\MasterBahanGlobalController::class, 'store'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::put('/{masterBahanGlobal}', [\App\Http\Controllers\MasterBahanGlobalController::class, 'update'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::delete('/{masterBahanGlobal}', [\App\Http\Controllers\MasterBahanGlobalController::class, 'destroy'])->middleware('role:petugas-dapur,admin-sppg,admin');
+    });
+
+    // Pembelanjaan Routes (Admin SPPG)
+    Route::prefix('pembelanjaan')->middleware('role:admin-sppg,admin')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PembelanjaanController::class, 'index']);
+        Route::get('/riwayat', [\App\Http\Controllers\PembelanjaanController::class, 'riwayat']);
+        Route::post('/', [\App\Http\Controllers\PembelanjaanController::class, 'store']);
+        Route::put('/{id}/siap-po', [\App\Http\Controllers\PembelanjaanController::class, 'siapPO']);
+        Route::delete('/{id}', [\App\Http\Controllers\PembelanjaanController::class, 'destroy']);
+    });
+
+    // Request Bahan Dapur Routes
+    Route::prefix('request-bahan-dapur')->group(function () {
+        Route::get('/by-date', [\App\Http\Controllers\RequestBahanDapurController::class, 'getByDate'])->middleware('role:admin-sppg,admin');
+        Route::get('/', [\App\Http\Controllers\RequestBahanDapurController::class, 'index'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::get('/{id}', [\App\Http\Controllers\RequestBahanDapurController::class, 'show'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::post('/', [\App\Http\Controllers\RequestBahanDapurController::class, 'store'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::put('/{id}', [\App\Http\Controllers\RequestBahanDapurController::class, 'update'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::delete('/{id}', [\App\Http\Controllers\RequestBahanDapurController::class, 'destroy'])->middleware('role:petugas-dapur,admin-sppg,admin');
+    });
+
+    // Penggunaan Bahan Routes
+    Route::prefix('penggunaan-bahan')->middleware('role:petugas-dapur,admin-sppg,admin')->group(function () {
+        Route::get('/', [\App\Http\Controllers\PenggunaanBahanController::class, 'index']);
+        Route::post('/', [\App\Http\Controllers\PenggunaanBahanController::class, 'store']);
+        Route::get('/riwayat/{stockBahanDapurId}', [\App\Http\Controllers\PenggunaanBahanController::class, 'getRiwayatByStock']);
+        Route::get('/{id}', [\App\Http\Controllers\PenggunaanBahanController::class, 'show']);
+        Route::put('/{id}', [\App\Http\Controllers\PenggunaanBahanController::class, 'update']);
+        Route::delete('/{id}', [\App\Http\Controllers\PenggunaanBahanController::class, 'destroy']);
+    });
+
+    // Stock Bahan Dapur Routes
+
+    Route::prefix('stock-bahan-dapur')->group(function () {
+        Route::get('/', [\App\Http\Controllers\StockBahanDapurController::class, 'index']);
+        Route::get('/generate-request', [\App\Http\Controllers\StockBahanDapurController::class, 'generateRequest']);
+        Route::get('/{stockBahanDapur}', [\App\Http\Controllers\StockBahanDapurController::class, 'show']);
+        Route::post('/', [\App\Http\Controllers\StockBahanDapurController::class, 'store'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::put('/{stockBahanDapur}', [\App\Http\Controllers\StockBahanDapurController::class, 'update'])->middleware('role:petugas-dapur,admin-sppg,admin');
+        Route::delete('/{stockBahanDapur}', [\App\Http\Controllers\StockBahanDapurController::class, 'destroy'])->middleware('role:petugas-dapur,admin-sppg,admin');
     });
 
     // Pimpinan Dashboard Routes
@@ -288,6 +395,38 @@ Route::prefix('api')->middleware('auth')->group(function () {
     Route::prefix('anomaly-alerts')->group(function () {
         Route::get('/', [\App\Http\Controllers\AnomalyAlertController::class, 'index']);
         Route::post('/{alert}/acknowledge', [\App\Http\Controllers\AnomalyAlertController::class, 'acknowledge']);
+    });
+
+    // Recipient Needs Routes (MITRA: CRUD, Admin SPPG: Read-only)
+    Route::prefix('recipient-needs')->group(function () {
+        Route::get('/', [\App\Http\Controllers\RecipientNeedController::class, 'index']);
+        Route::get('/summary', [\App\Http\Controllers\RecipientNeedController::class, 'summary']);
+        Route::get('/types', [\App\Http\Controllers\RecipientNeedController::class, 'recipientTypes']);
+        Route::get('/{recipientNeed}', [\App\Http\Controllers\RecipientNeedController::class, 'show']);
+        // CRUD hanya untuk MITRA
+        Route::post('/', [\App\Http\Controllers\RecipientNeedController::class, 'store'])->middleware('role:mitra');
+        Route::put('/{recipientNeed}', [\App\Http\Controllers\RecipientNeedController::class, 'update'])->middleware('role:mitra');
+        Route::delete('/{recipientNeed}', [\App\Http\Controllers\RecipientNeedController::class, 'destroy'])->middleware('role:mitra');
+    });
+
+    // Mitra Recipient Coverage Routes (MITRA only - Global level)
+    Route::prefix('mitra-recipient-coverage')->middleware('role:mitra')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'index']);
+        Route::get('/summary', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'summary']);
+        Route::get('/types', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'recipientTypes']);
+        Route::post('/', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'store']);
+        Route::get('/{mitraRecipientCoverage}', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'show']);
+        Route::put('/{mitraRecipientCoverage}', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'update']);
+        Route::delete('/{mitraRecipientCoverage}', [\App\Http\Controllers\MitraRecipientCoverageController::class, 'destroy']);
+    });
+
+    // Mitra Recipient Requirements Routes (MITRA only - Simple count per category)
+    Route::prefix('mitra-recipient-requirements')->middleware('role:mitra')->group(function () {
+        Route::get('/', [\App\Http\Controllers\MitraRecipientRequirementController::class, 'index']);
+        Route::get('/summary', [\App\Http\Controllers\MitraRecipientRequirementController::class, 'summary']);
+        Route::get('/categories', [\App\Http\Controllers\MitraRecipientRequirementController::class, 'categories']);
+        Route::put('/', [\App\Http\Controllers\MitraRecipientRequirementController::class, 'update']);
+        Route::post('/bulk-update', [\App\Http\Controllers\MitraRecipientRequirementController::class, 'bulkUpdate']);
     });
 
     // Super Admin Routes (Super Admin only)

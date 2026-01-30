@@ -213,7 +213,7 @@ const navigationItems = computed(() => {
       { name: 'stocks', label: 'Stok', icon: PackageIcon },
       { name: 'daily-cooking', label: 'Masak', icon: ShoppingCartIcon },
       { name: 'break-loss', label: 'Break/Loss', icon: BarChartIcon },
-      { name: 'purchases', label: 'Penerimaan', icon: ReceiptIcon },
+      { name: 'bahan-masuk', label: 'Bahan Masuk', icon: ReceiptIcon },
     ];
   }
   

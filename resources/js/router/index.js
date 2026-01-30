@@ -58,10 +58,58 @@ const routes = [
         meta: { title: 'Dashboard Ahli Gizi', icon: 'home' }
       },
       {
+        path: 'riwayat-pengajuan',
+        name: 'riwayat-pengajuan',
+        component: () => import('../pages/RiwayatPengajuan.vue'),
+        meta: { title: 'Riwayat Pengajuan', icon: 'clipboard', requiresAhliGizi: true }
+      },
+      {
+        path: 'penerima',
+        name: 'penerima',
+        component: () => import('../pages/PenerimaMenu.vue'),
+        meta: { title: 'Menu Penerima', icon: 'users', requiresAhliGizi: true }
+      },
+      {
+        path: 'resep-menu',
+        name: 'resep-menu',
+        component: () => import('../pages/ResepMenu.vue'),
+        meta: { title: 'Resep Menu', icon: 'book', requiresAhliGizi: true }
+      },
+      {
         path: 'petugas-dapur-dashboard',
         name: 'petugas-dapur-dashboard',
         component: () => import('../pages/PetugasDapurDashboard.vue'),
         meta: { title: 'Dashboard Petugas Dapur', icon: 'home' }
+      },
+      {
+        path: 'bahan-masuk',
+        name: 'bahan-masuk',
+        component: () => import('../pages/BahanMasuk.vue'),
+        meta: { title: 'Bahan Masuk', icon: 'package' }
+      },
+      {
+        path: 'bahan-dapur',
+        name: 'bahan-dapur',
+        component: () => import('../pages/BahanDapur.vue'),
+        meta: { title: 'Bahan Dapur', icon: 'package' }
+      },
+      {
+        path: 'bahan-pokok',
+        name: 'bahan-pokok',
+        component: () => import('../pages/BahanPokok.vue'),
+        meta: { title: 'Bahan Pokok', icon: 'package' }
+      },
+      {
+        path: 'penggunaan-bahan',
+        name: 'penggunaan-bahan',
+        component: () => import('../pages/PenggunaanBahan.vue'),
+        meta: { title: 'Penggunaan Bahan', icon: 'chart-bar' }
+      },
+      {
+        path: 'tracking-bahan-menu',
+        name: 'tracking-bahan-menu',
+        component: () => import('../pages/TrackingBahanMenu.vue'),
+        meta: { title: 'Tracking Bahan & Menu', icon: 'clipboard-list' }
       },
       {
         path: 'keuangan-dashboard',
@@ -154,6 +202,30 @@ const routes = [
         meta: { title: 'Bahan Baku', icon: 'package' }
       },
       {
+        path: 'permintaan-bahan',
+        name: 'permintaan-bahan',
+        component: () => import('../pages/PermintaanBahan.vue'),
+        meta: { title: 'Permintaan Bahan', icon: 'clipboard-list' }
+      },
+      {
+        path: 'pembelanjaan',
+        name: 'pembelanjaan',
+        component: () => import('../pages/Pembelanjaan.vue'),
+        meta: { title: 'Pembelanjaan', icon: 'shopping-cart' }
+      },
+      {
+        path: 'riwayat-belanja',
+        name: 'riwayat-belanja',
+        component: () => import('../pages/RiwayatBelanja.vue'),
+        meta: { title: 'Riwayat Belanja', icon: 'receipt' }
+      },
+      {
+        path: 'penerimaan-bahan',
+        name: 'penerimaan-bahan',
+        component: () => import('../pages/PenerimaanBahan.vue'),
+        meta: { title: 'Penerimaan Bahan', icon: 'package' }
+      },
+      {
         path: 'beneficiaries',
         name: 'beneficiaries',
         component: () => import('../pages/Beneficiaries.vue'),
@@ -212,6 +284,18 @@ const routes = [
         name: 'users',
         component: () => import('../pages/Users.vue'),
         meta: { title: 'User Management', icon: 'users', requiresAdmin: true }
+      },
+      {
+        path: 'recipient-needs',
+        name: 'recipient-needs',
+        component: () => import('../pages/RecipientNeeds.vue'),
+        meta: { title: 'Kebutuhan Penerima Manfaat', icon: 'users' }
+      },
+      {
+        path: 'manage-kebutuhan',
+        name: 'manage-kebutuhan',
+        component: () => import('../pages/ManageKebutuhan.vue'),
+        meta: { title: 'Manage Kebutuhan', icon: 'users' }
       },
       {
         path: 'menu-items',
@@ -327,7 +411,7 @@ router.beforeEach(async (to, from, next) => {
   }
 
   // Check role-based access
-  if (to.meta.requiresAdmin || to.meta.requiresRole) {
+  if (to.meta.requiresAdmin || to.meta.requiresRole || to.meta.requiresAhliGizi) {
     try {
       const response = await axios.get('/auth/user');
       if (!response.data.user) {
@@ -342,6 +426,21 @@ router.beforeEach(async (to, from, next) => {
       }
 
       const userRole = response.data.user?.role?.slug;
+      
+      // Check for Ahli Gizi access
+      if (to.meta.requiresAhliGizi) {
+        console.log('Route requiresAhliGizi check:', { routeName: to.name, userRole, isAhliGizi: userRole === 'ahli-gizi' });
+        if (userRole !== 'ahli-gizi') {
+          console.log('Access denied, redirecting to dashboard');
+          next('/nutritionist-dashboard');
+          return;
+        }
+        // If user is ahli-gizi, allow access
+        console.log('Access granted for ahli-gizi');
+        next();
+        return;
+      }
+      
       const allowedRoles = to.meta.requiresAdmin 
         ? ['admin', 'admin-sppg']
         : (to.meta.requiresRole || []);

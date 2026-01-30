@@ -4,7 +4,7 @@
     <div class="flex items-center justify-between mb-6">
       <div>
         <h2 class="text-2xl font-bold text-gray-900">Dashboard Petugas Dapur</h2>
-        <p class="text-sm text-gray-600">Kelola Stok, Masak, dan Penerimaan Barang</p>
+        <p class="text-sm text-gray-600">Kelola Stok, Masak, dan Bahan Masuk</p>
       </div>
       <div class="flex gap-2">
         <select v-model="period" @change="loadStatistics" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
@@ -33,6 +33,76 @@
       <AndroidCard class="p-4">
         <p class="text-xs text-gray-500 mb-1">Porsi Aktual</p>
         <p class="text-2xl font-bold text-green-600">{{ statistics.today_cooking?.total_portions || 0 }}</p>
+      </AndroidCard>
+    </div>
+
+    <!-- Total Porsi per Tanggal -->
+    <div class="mb-6">
+      <h3 class="font-semibold text-gray-900 mb-3">Total Porsi per Tanggal</h3>
+      <AndroidCard class="p-4">
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">Pilih Tanggal</label>
+          <input
+            type="date"
+            v-model="selectedDate"
+            @change="loadPortionsData"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div v-if="loadingPortions" class="text-center py-8">
+          <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <p class="mt-2 text-sm text-gray-600">Memuat data...</p>
+        </div>
+
+        <div v-else-if="portionsData && portionsData.total_porsi > 0">
+          <div class="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm text-gray-600 mb-1">Tanggal</p>
+                <p class="text-lg font-semibold text-gray-900">{{ portionsData.formatted_date || selectedDate }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm text-gray-600 mb-1">Total Porsi</p>
+                <p class="text-3xl font-bold text-blue-600">{{ portionsData.total_porsi || 0 }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div v-if="portionsData.recipients && portionsData.recipients.length > 0">
+            <h4 class="text-sm font-semibold text-gray-900 mb-3">Data Penerima</h4>
+            <div class="space-y-2">
+              <div
+                v-for="(recipient, index) in portionsData.recipients"
+                :key="index"
+                @click="viewRecipientDetail(recipient)"
+                class="p-3 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors cursor-pointer"
+              >
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                      <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p class="text-sm font-medium text-gray-900">{{ recipient.category_label }}</p>
+                      <p class="text-xs text-gray-500">Kategori: {{ recipient.category }}</p>
+                      <p class="text-xs text-blue-600 mt-1">Klik untuk melihat detail</p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-lg font-bold text-indigo-600">{{ recipient.count }} porsi</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-else class="text-center py-8 text-gray-500 text-sm">
+          Pilih tanggal untuk melihat data porsi
+        </div>
       </AndroidCard>
     </div>
 
@@ -121,7 +191,51 @@
     <!-- Quick Actions -->
     <div class="mb-6">
       <h3 class="font-semibold text-gray-900 mb-3">Quick Actions</h3>
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 md:grid-cols-7 gap-3">
+        <router-link
+          to="/bahan-dapur"
+          class="p-4 bg-gradient-to-br from-orange-50 to-amber-50 hover:from-orange-100 hover:to-amber-100 border border-orange-200 rounded-lg transition-all text-center"
+        >
+          <div class="p-2 bg-orange-100 rounded-lg mb-2 inline-block">
+            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-gray-900">Bahan Dapur</p>
+        </router-link>
+        <router-link
+          to="/bahan-pokok"
+          class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border border-blue-200 rounded-lg transition-all text-center"
+        >
+          <div class="p-2 bg-blue-100 rounded-lg mb-2 inline-block">
+            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-gray-900">Bahan Pokok</p>
+        </router-link>
+        <router-link
+          to="/penggunaan-bahan"
+          class="p-4 bg-gradient-to-br from-teal-50 to-cyan-50 hover:from-teal-100 hover:to-cyan-100 border border-teal-200 rounded-lg transition-all text-center"
+        >
+          <div class="p-2 bg-teal-100 rounded-lg mb-2 inline-block">
+            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-gray-900">Penggunaan Bahan</p>
+        </router-link>
+        <router-link
+          to="/tracking-bahan-menu"
+          class="p-4 bg-gradient-to-br from-indigo-50 to-purple-50 hover:from-indigo-100 hover:to-purple-100 border border-indigo-200 rounded-lg transition-all text-center"
+        >
+          <div class="p-2 bg-indigo-100 rounded-lg mb-2 inline-block">
+            <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-gray-900">Tracking Bahan & Menu</p>
+        </router-link>
         <router-link
           to="/stocks"
           class="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border border-blue-200 rounded-lg transition-all text-center"
@@ -156,15 +270,15 @@
           <p class="text-sm font-semibold text-gray-900">Break/Loss</p>
         </router-link>
         <router-link
-          to="/purchases"
+          to="/bahan-masuk"
           class="p-4 bg-gradient-to-br from-purple-50 to-violet-50 hover:from-purple-100 hover:to-violet-100 border border-purple-200 rounded-lg transition-all text-center"
         >
           <div class="p-2 bg-purple-100 rounded-lg mb-2 inline-block">
             <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8 4-8-4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
             </svg>
           </div>
-          <p class="text-sm font-semibold text-gray-900">Penerimaan</p>
+          <p class="text-sm font-semibold text-gray-900">Bahan Masuk</p>
         </router-link>
       </div>
     </div>
@@ -231,6 +345,144 @@
         <p class="mt-2 text-sm text-gray-600">Memuat data...</p>
       </div>
     </div>
+
+    <!-- Detail Modal -->
+    <AndroidModal
+      v-model="showDetailModal"
+      :title="detailData ? `Detail Menu - ${detailData.category_label}` : 'Detail Menu'"
+      size="lg"
+    >
+      <div v-if="loadingDetail" class="text-center py-8">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <p class="mt-2 text-sm text-gray-600">Memuat detail...</p>
+      </div>
+
+      <div v-else-if="detailData" class="space-y-4">
+        <!-- Info Header -->
+        <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-xs text-gray-600 mb-1">Tanggal</p>
+              <p class="text-sm font-semibold text-gray-900">{{ detailData.formatted_date }}</p>
+            </div>
+            <div>
+              <p class="text-xs text-gray-600 mb-1">Total Porsi</p>
+              <p class="text-2xl font-bold text-blue-600">{{ detailData.porsi }} porsi</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu yang Didapat -->
+        <div>
+          <h4 class="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Menu yang Didapat
+          </h4>
+          <div class="space-y-2">
+            <div v-if="detailData.menus.main" class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p class="text-xs font-medium text-blue-900 mb-1">Menu Utama</p>
+              <p class="text-sm text-gray-900">{{ detailData.menus.main.name }}</p>
+              <p v-if="detailData.menus.main.description" class="text-xs text-gray-600 mt-1">{{ detailData.menus.main.description }}</p>
+            </div>
+            <div v-if="detailData.menus.side" class="p-3 bg-teal-50 rounded-lg border border-teal-200">
+              <p class="text-xs font-medium text-teal-900 mb-1">Sayur/Pelengkap</p>
+              <p class="text-sm text-gray-900">{{ detailData.menus.side.name }}</p>
+              <p v-if="detailData.menus.side.description" class="text-xs text-gray-600 mt-1">{{ detailData.menus.side.description }}</p>
+            </div>
+            <div v-if="detailData.menus.fruit" class="p-3 bg-green-50 rounded-lg border border-green-200">
+              <p class="text-xs font-medium text-green-900 mb-1">Buah/Pelengkap</p>
+              <p class="text-sm text-gray-900">{{ detailData.menus.fruit.name }}</p>
+              <p v-if="detailData.menus.fruit.description" class="text-xs text-gray-600 mt-1">{{ detailData.menus.fruit.description }}</p>
+            </div>
+            <div v-if="detailData.menus.drink" class="p-3 bg-purple-50 rounded-lg border border-purple-200">
+              <p class="text-xs font-medium text-purple-900 mb-1">Minuman</p>
+              <p class="text-sm text-gray-900">{{ detailData.menus.drink.name }}</p>
+              <p v-if="detailData.menus.drink.description" class="text-xs text-gray-600 mt-1">{{ detailData.menus.drink.description }}</p>
+            </div>
+            <div v-if="!detailData.menus.main && !detailData.menus.side && !detailData.menus.fruit && !detailData.menus.drink" class="text-center py-4 text-gray-500 text-sm">
+              Tidak ada menu yang ditetapkan
+            </div>
+          </div>
+        </div>
+
+        <!-- Bahan Pokok -->
+        <div>
+          <h4 class="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            Bahan Pokok (per porsi)
+          </h4>
+          <div v-if="detailData.bahan_pokok && detailData.bahan_pokok.length > 0" class="space-y-2">
+            <div
+              v-for="(bahan, index) in detailData.bahan_pokok"
+              :key="index"
+              class="p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500"
+            >
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-gray-900">{{ bahan.name }}</p>
+                  <p class="text-xs text-gray-600 mt-1">
+                    <span class="font-medium">{{ formatNumber(bahan.quantity_per_portion) }} {{ bahan.unit }}</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ bahan.recipe_type }}</span>
+                  </p>
+                  <p v-if="bahan.notes" class="text-xs text-gray-500 mt-1">{{ bahan.notes }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="text-center py-4 text-gray-500 text-sm bg-gray-50 rounded-lg">
+            Tidak ada bahan pokok
+          </div>
+        </div>
+
+        <!-- Bahan Masak -->
+        <div>
+          <h4 class="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+            </svg>
+            Bahan Masak (per porsi)
+          </h4>
+          <div v-if="detailData.bahan_masak && detailData.bahan_masak.length > 0" class="space-y-2">
+            <div
+              v-for="(bahan, index) in detailData.bahan_masak"
+              :key="index"
+              class="p-3 bg-teal-50 rounded-lg border-l-4 border-teal-500"
+            >
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <p class="text-sm font-medium text-gray-900">{{ bahan.name }}</p>
+                  <p class="text-xs text-gray-600 mt-1">
+                    <span class="font-medium">{{ formatNumber(bahan.quantity_per_portion) }} {{ bahan.unit }}</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ bahan.recipe_type }}</span>
+                  </p>
+                  <p v-if="bahan.notes" class="text-xs text-gray-500 mt-1">{{ bahan.notes }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="text-center py-4 text-gray-500 text-sm bg-gray-50 rounded-lg">
+            Tidak ada bahan masak
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div v-if="detailData.notes" class="p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+          <p class="text-xs font-medium text-yellow-900 mb-1">Catatan</p>
+          <p class="text-sm text-gray-700">{{ detailData.notes }}</p>
+        </div>
+      </div>
+
+      <div v-else class="text-center py-8 text-gray-500 text-sm">
+        Tidak ada data detail
+      </div>
+    </AndroidModal>
+
   </div>
 </template>
 
@@ -240,6 +492,7 @@ import { useRouter } from 'vue-router';
 import axios from 'axios';
 import AndroidCard from '../components/AndroidCard.vue';
 import AndroidButton from '../components/AndroidButton.vue';
+import AndroidModal from '../components/AndroidModal.vue';
 import { useToastStore } from '../stores/toast';
 
 const router = useRouter();
@@ -248,6 +501,12 @@ const toast = useToastStore();
 const statistics = ref({});
 const loading = ref(false);
 const period = ref('week');
+const selectedDate = ref(new Date().toISOString().split('T')[0]);
+const portionsData = ref(null);
+const loadingPortions = ref(false);
+const showDetailModal = ref(false);
+const detailData = ref(null);
+const loadingDetail = ref(false);
 
 const loadStatistics = async () => {
   loading.value = true;
@@ -312,6 +571,53 @@ const getStatusClass = (status) => {
     'cancelled': 'bg-red-100 text-red-700',
   };
   return classes[status?.toLowerCase()] || 'bg-gray-100 text-gray-700';
+};
+
+const loadPortionsData = async () => {
+  if (!selectedDate.value) return;
+  
+  loadingPortions.value = true;
+  try {
+    const response = await axios.get(`/petugas-dapur/portions-by-date?date=${selectedDate.value}`);
+    portionsData.value = response.data?.data || response.data || null;
+  } catch (error) {
+    console.error('Error loading portions data:', error);
+    toast.error('Error', 'Gagal memuat data porsi');
+    portionsData.value = null;
+  } finally {
+    loadingPortions.value = false;
+  }
+};
+
+const viewRecipientDetail = async (recipient) => {
+  if (!selectedDate.value || !recipient.category) return;
+  
+  showDetailModal.value = true;
+  loadingDetail.value = true;
+  detailData.value = null;
+  
+  try {
+    const response = await axios.get(`/petugas-dapur/recipient-menu-detail`, {
+      params: {
+        date: selectedDate.value,
+        category: recipient.category
+      }
+    });
+    detailData.value = response.data?.data || response.data || null;
+  } catch (error) {
+    console.error('Error loading recipient detail:', error);
+    toast.error('Error', 'Gagal memuat detail menu');
+    detailData.value = null;
+  } finally {
+    loadingDetail.value = false;
+  }
+};
+
+const formatNumber = (num) => {
+  return new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(num || 0);
 };
 
 onMounted(() => {

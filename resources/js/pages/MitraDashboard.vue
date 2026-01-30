@@ -186,6 +186,17 @@
           >
             Manajemen User
           </button>
+          <button
+            @click="activeTab = 'manage-kebutuhan'"
+            :class="[
+              'py-4 px-1 border-b-2 font-medium text-sm',
+              activeTab === 'manage-kebutuhan'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ]"
+          >
+            Manage Kebutuhan
+          </button>
         </nav>
       </div>
     </div>
@@ -318,6 +329,11 @@
           </div>
         </AndroidCard>
       </div>
+    </div>
+
+    <!-- Manage Kebutuhan Tab - Langsung tampil form -->
+    <div v-if="activeTab === 'manage-kebutuhan'" class="space-y-6">
+      <ManageKebutuhan />
     </div>
 
     <!-- User Management Tab -->
@@ -634,14 +650,17 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import axios from 'axios';
 import AndroidCard from '../components/AndroidCard.vue';
 import AndroidInput from '../components/AndroidInput.vue';
 import AndroidButton from '../components/AndroidButton.vue';
 import AndroidModal from '../components/AndroidModal.vue';
+import ManageKebutuhan from './ManageKebutuhan.vue';
 import { useToastStore } from '../stores/toast';
 
 const toast = useToastStore();
+const router = useRouter();
 
 const activeTab = ref('overview');
 const statistics = ref({});

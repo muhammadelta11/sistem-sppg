@@ -41,4 +41,20 @@ class Mitra extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    /**
+     * Get all recipient coverage for this mitra
+     */
+    public function recipientCoverage(): HasMany
+    {
+        return $this->hasMany(MitraRecipientCoverage::class);
+    }
+
+    /**
+     * Get all recipient requirements for this mitra
+     */
+    public function recipientRequirements(): HasMany
+    {
+        return $this->hasMany(MitraRecipientRequirement::class);
+    }
 }

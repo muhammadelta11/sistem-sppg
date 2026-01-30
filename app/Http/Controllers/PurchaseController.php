@@ -138,7 +138,7 @@ class PurchaseController extends Controller
     public function index(Request $request)
     {
         try {
-            $purchases = Purchase::with('supplier', 'items.rawMaterial')
+            $purchases = Purchase::with('supplier', 'items.rawMaterial', 'itemsBahanGlobal.masterBahanGlobal')
                 ->when($request->date_from, fn($q) => $q->where('purchase_date', '>=', $request->date_from))
                 ->when($request->date_to, fn($q) => $q->where('purchase_date', '<=', $request->date_to))
                 ->orderBy('purchase_date', 'desc')
@@ -162,6 +162,7 @@ class PurchaseController extends Controller
             $purchase->load([
                 'supplier',
                 'items.rawMaterial',
+                'itemsBahanGlobal.masterBahanGlobal',
                 'invoice.items',
                 'purchaseOrder',
                 'creator'
@@ -170,6 +171,99 @@ class PurchaseController extends Controller
             return $this->successResponse($purchase, 'Purchase detail retrieved successfully');
         } catch (\Exception $e) {
             return $this->handleException($e, 'Fetching purchase detail');
+        }
+    }
+
+    /**
+     * Get penerimaan bahan per tanggal (grouped by date)
+     */
+    public function getPenerimaanByDate(Request $request)
+    {
+        try {
+            $currentUser = auth()->user();
+            if (!$currentUser || !$currentUser->sppg_id) {
+                return $this->errorResponse('User tidak memiliki SPPG', 403);
+            }
+
+            $date = $request->get('date');
+            
+            $query = Purchase::where('sppg_id', $currentUser->sppg_id)
+                ->with([
+                    'items.rawMaterial',
+                    'itemsBahanGlobal.masterBahanGlobal',
+                    'supplier'
+                ]);
+
+            if ($date) {
+                $query->whereDate('purchase_date', $date);
+            }
+
+            $purchases = $query->orderBy('purchase_date', 'desc')
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            // Group by date
+            $groupedByDate = $purchases->groupBy(function ($purchase) {
+                return $purchase->purchase_date->format('Y-m-d');
+            });
+
+            $result = [];
+            foreach ($groupedByDate as $dateKey => $datePurchases) {
+                $bahanMenu = [];
+                $bahanGlobal = [];
+
+                foreach ($datePurchases as $purchase) {
+                    // Collect bahan menu
+                    foreach ($purchase->items as $item) {
+                        if ($item->rawMaterial) {
+                            $bahanMenu[] = [
+                                'id' => $item->id,
+                                'nama_bahan' => $item->rawMaterial->name,
+                                'quantity' => (float) $item->quantity,
+                                'unit' => $item->unit,
+                                'unit_price' => (float) $item->unit_price,
+                                'total_price' => (float) $item->total_price,
+                                'supplier' => $purchase->supplier->name ?? null,
+                                'purchase_number' => $purchase->purchase_number,
+                            ];
+                        }
+                    }
+
+                    // Collect bahan global
+                    foreach ($purchase->itemsBahanGlobal as $item) {
+                        if ($item->masterBahanGlobal) {
+                            $bahanGlobal[] = [
+                                'id' => $item->id,
+                                'nama_bahan' => $item->masterBahanGlobal->nama_bahan,
+                                'quantity' => (float) $item->quantity,
+                                'unit' => $item->unit,
+                                'unit_price' => (float) $item->unit_price,
+                                'total_price' => (float) $item->total_price,
+                                'supplier' => $purchase->supplier->name ?? null,
+                                'purchase_number' => $purchase->purchase_number,
+                            ];
+                        }
+                    }
+                }
+
+                $dateObj = \Carbon\Carbon::parse($dateKey);
+                $result[] = [
+                    'date' => $dateKey,
+                    'formatted_date' => $dateObj->locale('id')->isoFormat('dddd, D MMMM YYYY'),
+                    'bahan_menu' => $bahanMenu,
+                    'bahan_global' => $bahanGlobal,
+                    'total_purchases' => $datePurchases->count(),
+                ];
+            }
+
+            // Sort by date desc
+            usort($result, function ($a, $b) {
+                return strcmp($b['date'], $a['date']);
+            });
+
+            return $this->successResponse($result, 'Penerimaan bahan retrieved successfully');
+        } catch (\Exception $e) {
+            return $this->handleException($e, 'Fetching penerimaan bahan by date');
         }
     }
 

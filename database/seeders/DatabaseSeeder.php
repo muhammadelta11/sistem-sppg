@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             SystemConfigSeeder::class,
             SampleDataSeeder::class,
             DummyDataSeeder::class,
+            MenuRecipeSeeder::class, // Create menu recipes
         ]);
     }
 }

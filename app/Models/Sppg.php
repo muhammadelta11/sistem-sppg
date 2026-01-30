@@ -91,6 +91,30 @@ class Sppg extends Model
     }
 
     /**
+     * Get all recipient needs for this SPPG
+     */
+    public function recipientNeeds(): HasMany
+    {
+        return $this->hasMany(RecipientNeed::class);
+    }
+
+    /**
+     * Get all daily menus for this SPPG
+     */
+    public function dailyMenus(): HasMany
+    {
+        return $this->hasMany(DailyMenu::class);
+    }
+
+    /**
+     * Get all daily menu details for this SPPG
+     */
+    public function dailyMenuDetails(): HasMany
+    {
+        return $this->hasMany(DailyMenuDetail::class);
+    }
+
+    /**
      * Check if license is active
      */
     public function isLicenseActive(): bool

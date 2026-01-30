@@ -1,5 +1,40 @@
 <template>
   <div class="p-4 space-y-4">
+    <!-- Tabs -->
+    <div class="mb-6">
+      <div class="border-b border-gray-200">
+        <nav class="-mb-px flex space-x-8">
+          <button
+            @click="activeTab = 'daily'"
+            :class="[
+              'py-4 px-1 border-b-2 font-medium text-sm',
+              activeTab === 'daily'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ]"
+          >
+            Menu Harian
+          </button>
+          <button
+            @click="activeTab = 'plan'"
+            :class="[
+              'py-4 px-1 border-b-2 font-medium text-sm',
+              activeTab === 'plan'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            ]"
+          >
+            Menu Plan
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Tab: Menu Harian -->
+    <DailyMenus v-if="activeTab === 'daily'" />
+
+    <!-- Tab: Menu Plan -->
+    <div v-if="activeTab === 'plan'">
     <!-- Header -->
     <div class="flex items-center justify-between">
       <h2 class="text-xl font-bold text-gray-900">Menu Plan</h2>
@@ -10,9 +45,10 @@
         Tambah Menu
       </AndroidButton>
     </div>
+    </div>
 
-    <!-- Filters -->
-    <div class="flex gap-2">
+    <!-- Filters (Menu Plan) -->
+    <div v-if="activeTab === 'plan'" class="flex gap-2">
       <select v-model="filters.status" @change="loadData" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg">
         <option value="">Semua Status</option>
         <option value="draft">Draft</option>
@@ -27,16 +63,16 @@
       />
     </div>
 
-    <!-- List -->
-    <div v-if="loading" class="text-center py-8">
+    <!-- List (Menu Plan) -->
+    <div v-if="activeTab === 'plan' && loading" class="text-center py-8">
       <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
     </div>
 
-    <div v-else-if="menus.length === 0" class="text-center py-8 text-gray-500">
+    <div v-else-if="activeTab === 'plan' && menus.length === 0" class="text-center py-8 text-gray-500">
       Belum ada menu plan. Klik "Tambah Menu" untuk membuat.
     </div>
 
-    <div v-else class="space-y-3">
+    <div v-else-if="activeTab === 'plan'" class="space-y-3">
       <AndroidCard
         v-for="menu in menus"
         :key="menu.id"
@@ -87,8 +123,8 @@
       </AndroidCard>
     </div>
 
-    <!-- Detail Modal -->
-    <AndroidModal v-model="showDetailModal" :title="selectedMenu?.name || 'Detail Menu'" @close="closeDetailModal">
+    <!-- Detail Modal (Menu Plan) -->
+    <AndroidModal v-if="activeTab === 'plan'" v-model="showDetailModal" :title="selectedMenu?.name || 'Detail Menu'" @close="closeDetailModal">
       <div v-if="selectedMenu" class="space-y-4">
         <!-- Menu Info -->
         <div class="space-y-2">
@@ -165,8 +201,8 @@
       </div>
     </AndroidModal>
 
-    <!-- Modal Form -->
-    <AndroidModal v-model="showModal" :title="editingMenu ? 'Edit Menu' : 'Tambah Menu'" @close="resetForm">
+    <!-- Modal Form (Menu Plan) -->
+    <AndroidModal v-if="activeTab === 'plan'" v-model="showModal" :title="editingMenu ? 'Edit Menu' : 'Tambah Menu'" @close="resetForm">
       <form @submit.prevent="saveMenu" class="space-y-4">
         <AndroidInput
           v-model="form.name"
@@ -225,15 +261,19 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import axios from 'axios';
 import AndroidCard from '../components/AndroidCard.vue';
 import AndroidButton from '../components/AndroidButton.vue';
 import AndroidInput from '../components/AndroidInput.vue';
 import AndroidModal from '../components/AndroidModal.vue';
+import DailyMenus from './DailyMenus.vue';
 import { useToastStore } from '../stores/toast';
 
 const toast = useToastStore();
+
+// Tab management
+const activeTab = ref('daily'); // Default to daily menu
 
 const menus = ref([]);
 const loading = ref(false);
@@ -259,6 +299,8 @@ const form = ref({
 });
 
 const loadData = async () => {
+  if (activeTab.value !== 'plan') return; // Only load if on plan tab
+  
   loading.value = true;
   try {
     const params = {};
@@ -420,7 +462,17 @@ const formatDate = (date) => {
   });
 };
 
+// Watch activeTab to load data when switching tabs
+watch(activeTab, (newTab) => {
+  if (newTab === 'plan') {
+    loadData();
+  }
+});
+
 onMounted(() => {
+  // Load menu plan data only if on plan tab
+  if (activeTab.value === 'plan') {
   loadData();
+  }
 });
 </script>

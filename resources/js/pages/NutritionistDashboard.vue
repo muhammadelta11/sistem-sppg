@@ -72,6 +72,85 @@
       </AndroidCard>
     </div>
 
+    <!-- Menu Aktif Section -->
+    <div>
+      <h2 class="text-lg font-semibold text-gray-900 mb-3">Menu Aktif</h2>
+      <AndroidCard class="p-4">
+        <div class="space-y-4">
+          <!-- Total Menu -->
+          <div class="flex items-center justify-between pb-3 border-b border-gray-200">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-medium text-gray-900">Total Menu yang Sudah Ada</p>
+                <p class="text-xs text-gray-500">Semua kategori menu</p>
+              </div>
+            </div>
+            <p class="text-2xl font-bold text-indigo-600">{{ menuStats.total || 0 }}</p>
+          </div>
+
+          <!-- Menu Breakdown -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <!-- Menu Utama -->
+            <div class="p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-xs font-medium text-blue-900">Menu Utama</p>
+                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                  <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              </div>
+              <p class="text-xl font-bold text-blue-600">{{ menuStats.main || 0 }}</p>
+            </div>
+
+            <!-- Menu Buah -->
+            <div class="p-3 bg-green-50 rounded-lg border border-green-200">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-xs font-medium text-green-900">Menu Buah</p>
+                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                  <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              </div>
+              <p class="text-xl font-bold text-green-600">{{ menuStats.fruit || 0 }}</p>
+            </div>
+
+            <!-- Menu Sayur -->
+            <div class="p-3 bg-teal-50 rounded-lg border border-teal-200">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-xs font-medium text-teal-900">Menu Sayur</p>
+                <div class="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
+                  <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              </div>
+              <p class="text-xl font-bold text-teal-600">{{ menuStats.side || 0 }}</p>
+            </div>
+
+            <!-- Minuman -->
+            <div class="p-3 bg-purple-50 rounded-lg border border-purple-200">
+              <div class="flex items-center justify-between mb-2">
+                <p class="text-xs font-medium text-purple-900">Minuman</p>
+                <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                  <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              </div>
+              <p class="text-xl font-bold text-purple-600">{{ menuStats.drink || 0 }}</p>
+            </div>
+          </div>
+        </div>
+      </AndroidCard>
+    </div>
+
     <!-- Quick Actions -->
     <div>
       <h2 class="text-lg font-semibold text-gray-900 mb-3">Akses Cepat</h2>
@@ -89,6 +168,21 @@
           </div>
           <p class="text-sm font-medium text-gray-900">Standar Gizi</p>
           <p class="text-xs text-gray-500 mt-1">Kelola standar gizi</p>
+        </AndroidCard>
+
+        <!-- Riwayat Pengajuan -->
+        <AndroidCard 
+          clickable 
+          class="p-4 text-center"
+          @click="$router.push({ name: 'riwayat-pengajuan' })"
+        >
+          <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-gray-900">Riwayat Pengajuan</p>
+          <p class="text-xs text-gray-500 mt-1">Lihat riwayat pengajuan</p>
         </AndroidCard>
 
         <!-- Menu Analysis -->
@@ -119,6 +213,36 @@
           </div>
           <p class="text-sm font-medium text-gray-900">Penerima Manfaat</p>
           <p class="text-xs text-gray-500 mt-1">Lihat kategori penerima</p>
+        </AndroidCard>
+
+        <!-- Menu Penerima -->
+        <AndroidCard
+          clickable
+          class="p-4 text-center cursor-pointer"
+          @click="handleMenuPenerimaClick"
+        >
+          <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 0 018 0z" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-gray-900">Menu Penerima</p>
+          <p class="text-xs text-gray-500 mt-1">Menu harian per kategori</p>
+        </AndroidCard>
+
+        <!-- Resep Menu -->
+        <AndroidCard
+          clickable
+          class="p-4 text-center cursor-pointer"
+          @click="handleResepMenuClick"
+        >
+          <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+            <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-gray-900">Resep Menu</p>
+          <p class="text-xs text-gray-500 mt-1">Template resep masakan</p>
         </AndroidCard>
 
         <!-- Menus -->
@@ -303,8 +427,38 @@ const stats = ref({
   analysesToday: 0
 });
 
+const menuStats = ref({
+  total: 0,
+  main: 0,
+  fruit: 0,
+  side: 0,
+  drink: 0
+});
+
 const recentActivities = ref([]);
 const pendingValidations = ref([]);
+
+const handleMenuPenerimaClick = () => {
+  router.push({ name: 'penerima' }).then(() => {
+    if (router.currentRoute.value.name !== 'penerima') {
+      window.location.href = '/penerima';
+    }
+  }).catch((err) => {
+    console.error('Navigation error:', err);
+    window.location.href = '/penerima';
+  });
+};
+
+const handleResepMenuClick = () => {
+  router.push({ name: 'resep-menu' }).then(() => {
+    if (router.currentRoute.value.name !== 'resep-menu') {
+      window.location.href = '/resep-menu';
+    }
+  }).catch((err) => {
+    console.error('Navigation error:', err);
+    window.location.href = '/resep-menu';
+  });
+};
 
 const getIconPath = (iconName) => {
   const icons = {
@@ -328,11 +482,12 @@ const loadDashboardData = async () => {
   loading.value = true;
   try {
     // Load comprehensive statistics from new endpoint
-    const [statsRes, validationsRes, activitiesRes, alertsRes] = await Promise.all([
+    const [statsRes, validationsRes, activitiesRes, alertsRes, menuStatsRes] = await Promise.all([
       axios.get('/nutritionist-dashboard/statistics').catch(() => ({ data: { data: {} } })),
       axios.get('/nutritionist-dashboard/pending-validations?limit=10').catch(() => ({ data: { data: [] } })),
       axios.get('/nutritionist-dashboard/recent-activities?limit=10').catch(() => ({ data: { data: [] } })),
-      axios.get('/nutritionist-dashboard/alerts').catch(() => ({ data: { data: [] } }))
+      axios.get('/nutritionist-dashboard/alerts').catch(() => ({ data: { data: [] } })),
+      axios.get('/menu-recipes/statistics').catch(() => ({ data: { data: {} } }))
     ]);
 
     // Set statistics
@@ -343,6 +498,16 @@ const loadDashboardData = async () => {
       pendingMenus: statsData.pending_menus || 0,
       pendingMenusUrgent: statsData.pending_menus_urgent || 0,
       analysesToday: statsData.analyses_today || 0
+    };
+
+    // Set menu statistics
+    const menuStatsData = menuStatsRes.data?.data || menuStatsRes.data || {};
+    menuStats.value = {
+      total: menuStatsData.total || 0,
+      main: menuStatsData.main || 0,
+      fruit: menuStatsData.fruit || 0,
+      side: menuStatsData.side || 0,
+      drink: menuStatsData.drink || 0
     };
 
     // Set pending validations

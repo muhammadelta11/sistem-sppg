@@ -6,6 +6,8 @@ use App\Models\RawMaterial;
 use App\Models\Supplier;
 use App\Models\Menu;
 use App\Models\Purchase;
+use App\Models\AjukanBahan;
+use App\Models\Pembelanjaan;
 use App\Models\Invoice;
 use App\Models\Beneficiary;
 use App\Models\Institution;
@@ -282,6 +284,28 @@ class AdminDashboardController extends Controller
 
                 // Approval Statistics (if exists)
                 'pending_approvals' => 0, // Will be calculated if approval system exists
+
+                // Permintaan & Draft Belanja (Admin SPPG)
+                'permintaan_masuk' => function() use ($sppgId) {
+                    try {
+                        return AjukanBahan::where('sppg_id', $sppgId)
+                            ->where('admin_status', 'pengajuan')
+                            ->count();
+                    } catch (\Exception $e) {
+                        \Log::warning("Error counting permintaan masuk: " . $e->getMessage());
+                        return 0;
+                    }
+                },
+                'draft_belanja_count' => function() use ($sppgId) {
+                    try {
+                        return AjukanBahan::where('sppg_id', $sppgId)
+                            ->where('admin_status', 'draft belanja')
+                            ->count();
+                    } catch (\Exception $e) {
+                        \Log::warning("Error counting draft belanja: " . $e->getMessage());
+                        return 0;
+                    }
+                },
             ];
 
             // Execute closures

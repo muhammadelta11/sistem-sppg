@@ -100,4 +100,34 @@ class User extends Authenticatable
 
         return $this->sppg_id === $sppgId;
     }
+
+    /**
+     * Check if MITRA owns a specific SPPG
+     */
+    public function ownsSppg(?int $sppgId): bool
+    {
+        if (!$this->isMitra() || !$this->mitra_id) {
+            return false;
+        }
+
+        $sppg = Sppg::where('id', $sppgId)
+            ->where('mitra_id', $this->mitra_id)
+            ->exists();
+
+        return $sppg;
+    }
+
+    /**
+     * Get all SPPG IDs owned by this MITRA
+     */
+    public function getOwnedSppgIds(): array
+    {
+        if (!$this->isMitra() || !$this->mitra_id) {
+            return [];
+        }
+
+        return Sppg::where('mitra_id', $this->mitra_id)
+            ->pluck('id')
+            ->toArray();
+    }
 }

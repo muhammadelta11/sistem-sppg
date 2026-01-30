@@ -283,38 +283,105 @@
           </div>
         </div>
 
-        <!-- Purchase Items -->
+        <!-- Purchase Items Tabs -->
         <div class="space-y-3">
-          <h3 class="text-lg font-semibold text-gray-900">
-            Item Pembelian ({{ selectedPurchase.items?.length || 0 }})
-          </h3>
-          <div v-if="!selectedPurchase.items || selectedPurchase.items.length === 0" class="text-center py-4 text-gray-500 text-sm">
-            Tidak ada item
+          <div class="border-b border-gray-200">
+            <nav class="-mb-px flex space-x-8">
+              <button
+                @click="activeItemsTab = 'bahan-menu'"
+                :class="[
+                  'py-3 px-1 border-b-2 font-medium text-sm transition',
+                  activeItemsTab === 'bahan-menu'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ]"
+              >
+                Bahan Menu
+                <span v-if="selectedPurchase.items?.length" class="ml-2 px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full text-xs">
+                  {{ selectedPurchase.items.length }}
+                </span>
+              </button>
+              <button
+                @click="activeItemsTab = 'bahan-global'"
+                :class="[
+                  'py-3 px-1 border-b-2 font-medium text-sm transition',
+                  activeItemsTab === 'bahan-global'
+                    ? 'border-blue-500 text-blue-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ]"
+              >
+                Bahan Global
+                <span v-if="selectedPurchase.items_bahan_global?.length" class="ml-2 px-2 py-0.5 bg-teal-100 text-teal-600 rounded-full text-xs">
+                  {{ selectedPurchase.items_bahan_global.length }}
+                </span>
+              </button>
+            </nav>
           </div>
-          <div v-else class="space-y-2">
-            <div
-              v-for="(item, index) in selectedPurchase.items"
-              :key="item.id || index"
-              class="p-3 border border-gray-200 rounded-lg"
-            >
-              <div class="flex items-start justify-between">
-                <div class="flex-1">
-                  <p class="font-medium text-gray-900">{{ item.raw_material?.name || 'N/A' }}</p>
-                  <p class="text-xs text-gray-500 mt-1">{{ item.raw_material?.code || '' }}</p>
+
+          <!-- Bahan Menu Tab -->
+          <div v-if="activeItemsTab === 'bahan-menu'">
+            <div v-if="!selectedPurchase.items || selectedPurchase.items.length === 0" class="text-center py-4 text-gray-500 text-sm">
+              Tidak ada bahan menu
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="(item, index) in selectedPurchase.items"
+                :key="item.id || index"
+                class="p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <p class="font-medium text-gray-900">{{ item.raw_material?.name || 'N/A' }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ item.raw_material?.code || '' }}</p>
+                  </div>
+                  <div class="text-right ml-4">
+                    <p class="text-sm font-medium text-gray-900">
+                      {{ item.quantity }} {{ item.unit }}
+                    </p>
+                    <p class="text-xs text-gray-500">
+                      @ {{ formatCurrency(item.unit_price) }}
+                    </p>
+                  </div>
                 </div>
-                <div class="text-right ml-4">
-                  <p class="text-sm font-medium text-gray-900">
-                    {{ item.quantity }} {{ item.unit }}
-                  </p>
-                  <p class="text-xs text-gray-500">
-                    @ {{ formatCurrency(item.unit_price) }}
+                <div class="mt-2 pt-2 border-t border-gray-100">
+                  <p class="text-sm font-bold text-blue-600">
+                    Subtotal: {{ formatCurrency(item.total_price) }}
                   </p>
                 </div>
               </div>
-              <div class="mt-2 pt-2 border-t border-gray-100">
-                <p class="text-sm font-bold text-blue-600">
-                  Subtotal: {{ formatCurrency(item.total_price) }}
-                </p>
+            </div>
+          </div>
+
+          <!-- Bahan Global Tab -->
+          <div v-if="activeItemsTab === 'bahan-global'">
+            <div v-if="!selectedPurchase.items_bahan_global || selectedPurchase.items_bahan_global.length === 0" class="text-center py-4 text-gray-500 text-sm">
+              Tidak ada bahan global
+            </div>
+            <div v-else class="space-y-2">
+              <div
+                v-for="(item, index) in selectedPurchase.items_bahan_global"
+                :key="item.id || index"
+                class="p-3 border border-teal-200 rounded-lg bg-teal-50 hover:bg-teal-100 transition-colors"
+              >
+                <div class="flex items-start justify-between">
+                  <div class="flex-1">
+                    <p class="font-medium text-gray-900">{{ item.master_bahan_global?.nama_bahan || 'N/A' }}</p>
+                    <p class="text-xs text-gray-500 mt-1">Bahan Global</p>
+                  </div>
+                  <div class="text-right ml-4">
+                    <p class="text-sm font-medium text-gray-900">
+                      {{ item.quantity }} {{ item.unit }}
+                    </p>
+                    <p class="text-xs text-gray-500">
+                      @ {{ formatCurrency(item.unit_price) }}
+                    </p>
+                  </div>
+                </div>
+                <div class="mt-2 pt-2 border-t border-teal-200">
+                  <p class="text-sm font-bold text-teal-600">
+                    Subtotal: {{ formatCurrency(item.total_price) }}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -683,8 +750,10 @@ const handleImageError = (event) => {
 const selectedPurchase = ref(null);
 const loadingDetail = ref(false);
 const showDetailModal = ref(false);
+const activeItemsTab = ref('bahan-menu');
 
 const viewPurchase = async (purchase) => {
+  activeItemsTab.value = 'bahan-menu'; // Reset tab saat buka detail baru
   selectedPurchase.value = purchase;
   loadingDetail.value = true;
   showDetailModal.value = true;
